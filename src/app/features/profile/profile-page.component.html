@@ -1,0 +1,200 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <span>My Profile</span>
+    </nav>
+    <h1>My Profile</h1>
+    <p>View your account summary, edit personal details, and manage delivery addresses.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block profile-layout">
+  <aside class="profile-sidebar">
+    @if (auth.user(); as user) {
+      <div class="identity-card">
+        <div class="avatar-circle">{{ user.name.charAt(0).toUpperCase() }}</div>
+        <div>
+          <strong>{{ user.name }}</strong>
+          <small>{{ user.email || 'Member account' }}</small>
+          <span class="role-pill">{{ user.role || 'Customer' }}</span>
+        </div>
+      </div>
+    }
+
+    <nav class="side-nav" aria-label="Profile navigation">
+      <a routerLink="/profile" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        My Profile
+      </a>
+      <a routerLink="/profile/addresses" routerLinkActive="active">Saved Addresses</a>
+      <a routerLink="/orders" routerLinkActive="active">My Orders</a>
+      <a routerLink="/wishlist" routerLinkActive="active">My Wishlist</a>
+      <a routerLink="/settings" routerLinkActive="active">Settings</a>
+    </nav>
+  </aside>
+
+  <div class="profile-main">
+    <div class="stats-row">
+      <a routerLink="/orders" class="stat-box">
+        <strong>{{ orderService.orders().length }}</strong>
+        <span>Orders Placed</span>
+      </a>
+      <a routerLink="/wishlist" class="stat-box">
+        <strong>{{ wishlist.count() }}</strong>
+        <span>Wishlist Items</span>
+      </a>
+      <a routerLink="/profile/addresses" class="stat-box">
+        <strong>{{ addressService.addresses().length }}</strong>
+        <span>Saved Addresses</span>
+      </a>
+    </div>
+
+    <div class="section-tabs">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeSection() === 'overview'"
+        (click)="activeSection.set('overview')"
+      >
+        Personal Information
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeSection() === 'addresses'"
+        (click)="activeSection.set('addresses')"
+      >
+        Delivery Addresses ({{ addressService.addresses().length }})
+      </button>
+    </div>
+
+    @if (activeSection() === 'overview') {
+      <article class="panel-box">
+        <div class="panel-top">
+          <div>
+            <h2>Profile Information</h2>
+            <p>Keep your name, email address, and phone number current.</p>
+          </div>
+          <a routerLink="/settings" class="btn btn-outline">Account Settings</a>
+        </div>
+
+        @if (profileError()) {
+          <div class="alert-box alert-error">{{ profileError() }}</div>
+        }
+
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="form-stack" novalidate>
+          <div class="field">
+            <label for="pf-name">Full Name</label>
+            <input id="pf-name" type="text" formControlName="name" />
+            @if (profileForm.controls.name.touched && profileForm.controls.name.invalid) {
+              <span class="field-error">Name must be at least 3 characters.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="pf-email">Email Address</label>
+            <input id="pf-email" type="email" formControlName="email" />
+            @if (profileForm.controls.email.touched && profileForm.controls.email.invalid) {
+              <span class="field-error">Enter a valid email address.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="pf-phone">Mobile Phone</label>
+            <input id="pf-phone" type="tel" formControlName="phone" placeholder="01012345678" />
+            @if (profileForm.controls.phone.touched && profileForm.controls.phone.invalid) {
+              <span class="field-error">Enter a valid Egyptian mobile number (010/011/012/015...).</span>
+            }
+          </div>
+
+          <button type="submit" class="btn btn-primary" [disabled]="profileBusy()">
+            {{ profileBusy() ? 'Saving...' : 'Update Profile' }}
+          </button>
+        </form>
+      </article>
+    } @else {
+      <article class="panel-box">
+        <div class="panel-top">
+          <div>
+            <h2>Saved Delivery Addresses</h2>
+            <p>Manage locations for quick selection at checkout.</p>
+          </div>
+        </div>
+
+        @if (addressError()) {
+          <div class="alert-box alert-error">{{ addressError() }}</div>
+        }
+
+        @if (loadingAddresses()) {
+          <div class="loading-panel">Loading addresses...</div>
+        } @else if (addressService.addresses().length) {
+          <div class="addr-list">
+            @for (addr of addressService.addresses(); track addr._id) {
+              <div class="addr-card">
+                <div>
+                  <strong>{{ addr.name }}</strong>
+                  <p>{{ addr.details }}</p>
+                  <small>{{ addr.city }} &bull; {{ addr.phone }}</small>
+                </div>
+                <div class="addr-btns">
+                  <button type="button" class="btn btn-outline" (click)="inspectAddress(addr._id)">
+                    Details
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-danger-outline"
+                    (click)="deleteAddress(addr._id)"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="empty-note">No saved addresses yet. Add your first address below.</p>
+        }
+
+        @if (inspectedAddress(); as detail) {
+          <div class="alert-box alert-info">
+            <strong>{{ detail.name }}</strong>: {{ detail.details }}, {{ detail.city }} ({{ detail.phone }})
+          </div>
+        }
+
+        <form [formGroup]="addressForm" (ngSubmit)="createAddress()" class="form-stack addr-form" novalidate>
+          <h3>Add New Address</h3>
+          <div class="two-cols">
+            <div class="field">
+              <label for="ad-label">Address Label</label>
+              <input id="ad-label" type="text" formControlName="name" placeholder="Home or Work" />
+            </div>
+            <div class="field">
+              <label for="ad-city">City</label>
+              <input id="ad-city" type="text" formControlName="city" placeholder="Cairo" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ad-phone">Phone Number</label>
+            <input id="ad-phone" type="tel" formControlName="phone" placeholder="01012345678" />
+            @if (addressForm.controls.phone.touched && addressForm.controls.phone.invalid) {
+              <span class="field-error">Enter a valid Egyptian mobile number.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="ad-details">Street &amp; Building Details</label>
+            <input
+              id="ad-details"
+              type="text"
+              formControlName="details"
+              placeholder="Street name, building, floor, apartment"
+            />
+          </div>
+          <button type="submit" class="btn btn-primary" [disabled]="addressBusy()">
+            {{ addressBusy() ? 'Adding...' : 'Save Address' }}
+          </button>
+        </form>
+      </article>
+    }
+  </div>
+</section>

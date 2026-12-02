@@ -1,0 +1,146 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <span>Shopping Cart</span>
+    </nav>
+    <h1>Your Shopping Cart</h1>
+    <p>Review item quantities, apply a promo code, or proceed to checkout.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block">
+  @if (errorMsg()) {
+    <div class="alert-box alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-panel">Loading your cart...</div>
+  } @else if (cart.entries().length === 0) {
+    <div class="empty-panel">
+      <h2>Your cart is currently empty</h2>
+      <p>Browse our products and add items you want to purchase.</p>
+      <a routerLink="/products" class="btn btn-primary">Explore Products</a>
+    </div>
+  } @else {
+    <div class="cart-grid">
+      <div class="cart-list-card">
+        <div class="cart-head">
+          <strong>Cart Items ({{ cart.itemCount() }})</strong>
+          <button
+            type="button"
+            class="btn btn-danger-outline"
+            [disabled]="clearing()"
+            (click)="clearAll()"
+          >
+            {{ clearing() ? 'Clearing...' : 'Clear Cart' }}
+          </button>
+        </div>
+
+        @for (line of cart.entries(); track line.product._id) {
+          <article class="cart-item" [class.is-busy]="mutatingId() === line.product._id">
+            <a [routerLink]="['/products', line.product._id]" class="item-img">
+              <img [src]="line.product.imageCover" [alt]="line.product.title" />
+            </a>
+
+            <div class="item-info">
+              <a [routerLink]="['/products', line.product._id]" class="item-title">
+                {{ line.product.title }}
+              </a>
+              <small
+                >{{ line.product.category?.name || 'General' }} &bull;
+                {{ cart.unitPrice(line) }} EGP each</small
+              >
+              <button
+                type="button"
+                class="remove-btn"
+                [disabled]="mutatingId() === line.product._id"
+                (click)="removeItem(line.product._id)"
+              >
+                Remove
+              </button>
+            </div>
+
+            <div class="qty-control">
+              <button
+                type="button"
+                [disabled]="mutatingId() === line.product._id"
+                (click)="changeCount(line.product._id, line.count - 1)"
+                aria-label="Decrease quantity"
+              >
+                &minus;
+              </button>
+              <span>{{ line.count }}</span>
+              <button
+                type="button"
+                [disabled]="mutatingId() === line.product._id"
+                (click)="changeCount(line.product._id, line.count + 1)"
+                aria-label="Increase quantity"
+              >
+                +
+              </button>
+            </div>
+
+            <strong class="line-price">{{ cart.lineAmount(line) }} EGP</strong>
+          </article>
+        }
+
+        <div class="cart-foot">
+          <a routerLink="/products" class="continue-link">&larr; Continue Shopping</a>
+        </div>
+      </div>
+
+      <aside class="summary-card">
+        <div class="summary-head">
+          <h2>Order Summary</h2>
+          <small>{{ cart.itemCount() }} {{ cart.itemCount() === 1 ? 'item' : 'items' }}</small>
+        </div>
+
+        <div class="summary-body">
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong>{{ cart.subtotal() }} EGP</strong>
+          </div>
+
+          @if (cart.discountedTotal() !== null) {
+            <div class="summary-row discount-row">
+              <span>Discount Applied</span>
+              <strong>-{{ cart.subtotal() - cart.discountedTotal()! }} EGP</strong>
+            </div>
+          }
+
+          <div class="summary-row">
+            <span>Delivery</span>
+            <strong class="free-txt">{{ cart.finalTotal() >= 500 ? 'FREE' : 'Standard' }}</strong>
+          </div>
+
+          <div class="summary-total">
+            <span>Total</span>
+            <strong>{{ cart.finalTotal() }} EGP</strong>
+          </div>
+
+          <form class="coupon-form" (ngSubmit)="redeemCoupon()">
+            <input
+              type="text"
+              name="couponCode"
+              [(ngModel)]="couponCode"
+              placeholder="Coupon code"
+              aria-label="Coupon code"
+            />
+            <button type="submit" class="btn btn-outline" [disabled]="couponBusy()">
+              {{ couponBusy() ? '...' : 'Apply' }}
+            </button>
+          </form>
+          @if (couponError()) {
+            <span class="field-error">{{ couponError() }}</span>
+          }
+
+          <a routerLink="/checkout" class="btn btn-primary checkout-btn">
+            Proceed to Checkout &rarr;
+          </a>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

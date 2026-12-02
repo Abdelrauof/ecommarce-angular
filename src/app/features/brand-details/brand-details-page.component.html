@@ -1,0 +1,72 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <a routerLink="/brands">Brands</a>
+      <span>/</span>
+      <span>{{ brand()?.name || 'Brand Details' }}</span>
+    </nav>
+
+    @if (brand(); as b) {
+      <div class="brand-banner-row">
+        @if (b.image) {
+          <div class="brand-badge-img">
+            <img [src]="b.image" [alt]="b.name" />
+          </div>
+        }
+        <div>
+          <h1>{{ b.name }}</h1>
+          <p>Browse official products from {{ b.name }}.</p>
+        </div>
+      </div>
+    } @else {
+      <h1>Brand Details</h1>
+    }
+  </div>
+</section>
+
+<section class="shell-container section-block">
+  @if (errorMsg()) {
+    <div class="alert-box alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-panel">Loading brand catalog...</div>
+  } @else {
+    <div class="brand-bar">
+      <p>
+        Showing <strong>{{ products().length }}</strong> of
+        <strong>{{ totalResults() }}</strong> items
+      </p>
+      <label>
+        Sort by
+        <select [(ngModel)]="sortBy" (change)="onSortChange()">
+          <option value="-sold">Best Selling</option>
+          <option value="-ratingsAverage">Top Rated</option>
+          <option value="price">Price: Low to High</option>
+          <option value="-price">Price: High to Low</option>
+        </select>
+      </label>
+    </div>
+
+    @if (products().length) {
+      <div class="product-grid">
+        @for (item of products(); track item._id; let idx = $index) {
+          <app-product-tile [product]="item" [eagerImage]="idx < 4" />
+        }
+      </div>
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        (pageChange)="goToPage($event)"
+      />
+    } @else {
+      <div class="empty-panel">
+        <h2>No active products under {{ brand()?.name }}</h2>
+        <p>Check back soon or browse our full catalog for similar items.</p>
+        <a routerLink="/brands" class="btn btn-outline">All Brands</a>
+      </div>
+    }
+  }
+</section>

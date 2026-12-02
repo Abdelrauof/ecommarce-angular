@@ -1,0 +1,49 @@
+<footer class="site-footer">
+  <div class="shell-container footer-grid">
+    <div class="footer-about">
+      <a class="footer-brand" routerLink="/">Fresh<span>Cart</span></a>
+      <p>
+        Curated electronics, fashion, and everyday essentials delivered directly to your door with
+        secure online and cash-on-delivery payments.
+      </p>
+      <a class="footer-contact-link" href="mailto:support@freshcart.com"
+        >support&#64;freshcart.com</a
+      >
+    </div>
+
+    <div class="footer-col">
+      <h3>Catalog</h3>
+      <a routerLink="/products">All Products</a>
+      <a routerLink="/categories">Categories</a>
+      <a routerLink="/brands">Brands</a>
+      <a routerLink="/wishlist">Wishlist</a>
+    </div>
+
+    <div class="footer-col">
+      <h3>Account</h3>
+      <a routerLink="/profile">My Profile</a>
+      <a routerLink="/settings">Settings</a>
+      <a routerLink="/orders">Order History</a>
+      <a routerLink="/cart">Shopping Cart</a>
+      <a routerLink="/change-password">Change Password</a>
+    </div>
+
+    <div class="footer-col">
+      <h3>Help &amp; Support</h3>
+      <a routerLink="/contact">Contact Us</a>
+      <a routerLink="/forgot-password">Reset Password</a>
+      <a href="tel:+201001234567">+20 100 123 4567</a>
+      <p class="hours-note">Sun – Thu, 9:00 AM – 6:00 PM</p>
+    </div>
+  </div>
+
+  <div class="shell-container footer-bottom">
+    <p>&copy; {{ currentYear }} FreshCart Storefront. All rights reserved.</p>
+    <div class="payment-badges" aria-label="Supported payment methods">
+      <span>VISA</span>
+      <span>Mastercard</span>
+      <span>Stripe Online</span>
+      <span>Cash on Delivery</span>
+    </div>
+  </div>
+</footer>

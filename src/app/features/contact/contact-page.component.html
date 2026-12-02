@@ -1,0 +1,72 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <span>Contact Us</span>
+    </nav>
+    <h1>Contact Support</h1>
+    <p>Have a question about an order, delivery, or return? Reach our team anytime.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block contact-grid">
+  <aside class="info-stack">
+    <div class="info-card">
+      <h3>Customer Care Phone</h3>
+      <p>Sun – Thu, 9:00 AM – 6:00 PM</p>
+      <a href="tel:+201001234567">+20 100 123 4567</a>
+    </div>
+    <div class="info-card">
+      <h3>Email Support</h3>
+      <p>Replies within 24 hours</p>
+      <a href="mailto:support@freshcart.com">support&#64;freshcart.com</a>
+    </div>
+    <div class="info-card">
+      <h3>Head Office</h3>
+      <p>Cairo, Egypt</p>
+    </div>
+  </aside>
+
+  <form [formGroup]="form" (ngSubmit)="submitForm()" class="contact-card" novalidate>
+    <h2>Send a Message</h2>
+
+    @if (sent()) {
+      <div class="alert-box alert-success">
+        Your message is ready to send via your mail app, or reach us at support&#64;freshcart.com.
+      </div>
+    }
+
+    <div class="form-two">
+      <div class="field">
+        <label for="c-name">Full Name</label>
+        <input id="c-name" type="text" formControlName="name" placeholder="Your name" />
+      </div>
+      <div class="field">
+        <label for="c-email">Email</label>
+        <input id="c-email" type="email" formControlName="email" placeholder="you@example.com" />
+      </div>
+      <div class="field full">
+        <label for="c-subject">Topic</label>
+        <select id="c-subject" formControlName="subject">
+          <option value="" disabled>Select a topic</option>
+          <option value="Order Status">Order Status</option>
+          <option value="Returns & Refunds">Returns &amp; Refunds</option>
+          <option value="Product Inquiry">Product Inquiry</option>
+          <option value="General Feedback">General Feedback</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="c-msg">Message</label>
+        <textarea
+          id="c-msg"
+          rows="5"
+          formControlName="message"
+          placeholder="How can we help?"
+        ></textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Send Message</button>
+  </form>
+</section>

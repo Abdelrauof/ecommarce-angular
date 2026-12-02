@@ -1,0 +1,165 @@
+<article class="tile">
+  <div class="tile-media">
+    <a [routerLink]="['/products', product()._id]" class="tile-img-wrap">
+      <img
+        [src]="product().imageCover"
+        [alt]="product().title"
+        [attr.loading]="eagerImage() ? 'eager' : 'lazy'"
+      />
+    </a>
+
+    @if (discountPercent() > 0) {
+      <span class="sale-pill">-{{ discountPercent() }}%</span>
+    }
+
+    <div class="tile-tools">
+      <button
+        type="button"
+        class="tool-btn"
+        [class.is-liked]="inWishlist()"
+        [disabled]="busy()"
+        (click)="onToggleWishlist($event)"
+        [attr.aria-label]="inWishlist() ? 'Remove from wishlist' : 'Add to wishlist'"
+        title="Wishlist"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M20.4 5.2a5.2 5.2 0 0 0-7.4 0L12 6.2l-1-1a5.2 5.2 0 0 0-7.4 7.4l1 1L12 21l7.4-7.4 1-1a5.2 5.2 0 0 0 0-7.4Z"
+          />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="tool-btn"
+        [class.is-active]="inCompare()"
+        (click)="onToggleCompare($event)"
+        aria-label="Compare product"
+        title="Compare"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="tool-btn"
+        (click)="openQuickView($event)"
+        aria-label="Quick view"
+        title="Quick View"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="tile-body">
+    <div class="tile-meta">
+      @if (product().category; as cat) {
+        <a [routerLink]="['/categories', cat._id]" class="tile-cat">{{ cat.name }}</a>
+      }
+      @if (product().brand; as brand) {
+        <a [routerLink]="['/brands', brand._id]" class="tile-brand">{{ brand.name }}</a>
+      }
+    </div>
+
+    <a [routerLink]="['/products', product()._id]" class="tile-title">{{ product().title }}</a>
+
+    <div class="tile-rating">
+      <span class="star-icon" aria-hidden="true">&#9733;</span>
+      <strong>{{ product().ratingsAverage ?? 4.5 }}</strong>
+      <small>({{ product().ratingsQuantity ?? 0 }})</small>
+    </div>
+
+    <div class="tile-footer">
+      <div class="tile-price">
+        <strong>{{ effectivePrice() }} EGP</strong>
+        @if (discountPercent() > 0) {
+          <del>{{ product().price }} EGP</del>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="cart-add-btn"
+        [disabled]="busy()"
+        (click)="onAddToCart($event)"
+        aria-label="Add to cart"
+        title="Add to cart"
+      >
+        @if (busy()) {
+          <span class="mini-spin"></span>
+        } @else {
+          +
+        }
+      </button>
+    </div>
+  </div>
+</article>
+
+@if (quickViewOpen()) {
+  <div class="qv-backdrop" (click)="closeQuickView()">
+    <div
+      class="qv-modal"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="product().title"
+      (click)="$event.stopPropagation()"
+    >
+      <button type="button" class="qv-close" (click)="closeQuickView()" aria-label="Close">
+        &times;
+      </button>
+      <div class="qv-photo">
+        <img [src]="product().imageCover" [alt]="product().title" />
+      </div>
+      <div class="qv-details">
+        @if (product().category; as cat) {
+          <a [routerLink]="['/categories', cat._id]" (click)="closeQuickView()" class="qv-cat">
+            {{ cat.name }}
+          </a>
+        }
+        <h3>{{ product().title }}</h3>
+        <div class="qv-stats">
+          <span
+            >&#9733; {{ product().ratingsAverage ?? 4.5 }} ({{
+              product().ratingsQuantity ?? 0
+            }})</span
+          >
+          @if (product().brand; as brand) {
+            <span
+              >Brand: <strong>{{ brand.name }}</strong></span
+            >
+          }
+        </div>
+        <div class="qv-price">
+          <strong>{{ effectivePrice() }} EGP</strong>
+          @if (discountPercent() > 0) {
+            <del>{{ product().price }} EGP</del>
+          }
+        </div>
+        <p class="qv-desc">{{ product().description || 'High-quality product ready to ship.' }}</p>
+        <div class="qv-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="busy()"
+            (click)="onAddToCart($event)"
+          >
+            Add to Cart
+          </button>
+          <a
+            [routerLink]="['/products', product()._id]"
+            (click)="closeQuickView()"
+            class="btn btn-outline"
+          >
+            Full Details
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+}

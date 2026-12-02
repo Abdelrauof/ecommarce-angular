@@ -1,0 +1,120 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <a routerLink="/profile">Profile</a>
+      <span>/</span>
+      <span>Settings</span>
+    </nav>
+    <h1>Account Settings</h1>
+    <p>Manage your password security, session status, and shopping preferences.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block settings-layout">
+  <aside class="settings-nav">
+    <a routerLink="/profile" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      My Profile
+    </a>
+    <a routerLink="/profile/addresses" routerLinkActive="active">Saved Addresses</a>
+    <a routerLink="/orders" routerLinkActive="active">My Orders</a>
+    <a routerLink="/wishlist" routerLinkActive="active">My Wishlist</a>
+    <a routerLink="/settings" routerLinkActive="active">Settings</a>
+  </aside>
+
+  <div class="settings-stack">
+    <article class="settings-card">
+      <div class="card-head">
+        <h2>Change Password</h2>
+        <p>Update your password regularly to keep your account protected.</p>
+      </div>
+
+      @if (passwordError()) {
+        <div class="alert-box alert-error">{{ passwordError() }}</div>
+      }
+      @if (passwordSuccess()) {
+        <div class="alert-box alert-success">{{ passwordSuccess() }}</div>
+      }
+
+      <form [formGroup]="passwordForm" (ngSubmit)="submitPassword()" class="pwd-form" novalidate>
+        <div class="field">
+          <label for="st-curr">Current Password</label>
+          <input id="st-curr" type="password" formControlName="currentPassword" />
+          @if (passwordForm.controls.currentPassword.touched && passwordForm.controls.currentPassword.invalid) {
+            <span class="field-error">Enter your current password.</span>
+          }
+        </div>
+
+        <div class="two-cols">
+          <div class="field">
+            <label for="st-new">New Password</label>
+            <input id="st-new" type="password" formControlName="password" />
+            @if (passwordForm.controls.password.touched && passwordForm.controls.password.invalid) {
+              <span class="field-error">Minimum 6 characters required.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="st-re">Confirm New Password</label>
+            <input id="st-re" type="password" formControlName="rePassword" />
+            @if (passwordForm.controls.rePassword.touched && passwordForm.hasError('mismatch')) {
+              <span class="field-error">Passwords do not match.</span>
+            }
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="passwordBusy()">
+          {{ passwordBusy() ? 'Updating...' : 'Update Password' }}
+        </button>
+      </form>
+    </article>
+
+    <article class="settings-card">
+      <div class="card-head">
+        <h2>Shopping &amp; Notification Preferences</h2>
+        <p>Choose your default checkout option and communication alerts.</p>
+      </div>
+
+      <div class="pref-list">
+        <label class="toggle-row">
+          <input type="checkbox" [(ngModel)]="prefs.orderEmails" (change)="savePreferences()" />
+          <span>
+            <strong>Order Status Updates</strong>
+            <small>Receive updates when orders are confirmed or shipped.</small>
+          </span>
+        </label>
+
+        <label class="toggle-row">
+          <input type="checkbox" [(ngModel)]="prefs.promoAlerts" (change)="savePreferences()" />
+          <span>
+            <strong>Deals &amp; Price Drop Alerts</strong>
+            <small>Notify me about seasonal discounts and coupons.</small>
+          </span>
+        </label>
+
+        <div class="field">
+          <label for="st-pay">Preferred Payment Method</label>
+          <select id="st-pay" [(ngModel)]="prefs.defaultPayment" (change)="savePreferences()">
+            <option value="cash">Cash on Delivery</option>
+            <option value="online">Pay Online (Stripe Card)</option>
+          </select>
+        </div>
+      </div>
+    </article>
+
+    <article class="settings-card">
+      <div class="card-head">
+        <h2>Session &amp; Security</h2>
+        <p>{{ sessionStatus() }}</p>
+      </div>
+
+      <div class="session-actions">
+        <button type="button" class="btn btn-outline" [disabled]="tokenBusy()" (click)="checkToken()">
+          {{ tokenBusy() ? 'Verifying...' : 'Verify Session Token' }}
+        </button>
+        <button type="button" class="btn btn-danger-outline" (click)="signOut()">Sign Out</button>
+      </div>
+    </article>
+  </div>
+</section>

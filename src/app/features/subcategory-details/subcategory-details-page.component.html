@@ -1,0 +1,62 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <a routerLink="/categories">Categories</a>
+      @if (parentCategoryId(); as parentId) {
+        <span>/</span>
+        <a [routerLink]="['/categories', parentId]">Category</a>
+      }
+      <span>/</span>
+      <span>{{ subcategory()?.name || 'Subcategory' }}</span>
+    </nav>
+    <h1>{{ subcategory()?.name || 'Subcategory' }}</h1>
+    <p>Products curated under this subcategory.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block">
+  @if (errorMsg()) {
+    <div class="alert-box alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-panel">Loading subcategory items...</div>
+  } @else {
+    <div class="sub-toolbar">
+      <p>
+        Showing <strong>{{ products().length }}</strong> of
+        <strong>{{ totalResults() }}</strong> products
+      </p>
+      <label>
+        Sort by
+        <select [(ngModel)]="sortBy" (change)="onSortChange()">
+          <option value="-sold">Best Selling</option>
+          <option value="-ratingsAverage">Top Rated</option>
+          <option value="price">Price: Low to High</option>
+          <option value="-price">Price: High to Low</option>
+        </select>
+      </label>
+    </div>
+
+    @if (products().length) {
+      <div class="product-grid">
+        @for (item of products(); track item._id; let idx = $index) {
+          <app-product-tile [product]="item" [eagerImage]="idx < 4" />
+        }
+      </div>
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        (pageChange)="goToPage($event)"
+      />
+    } @else {
+      <div class="empty-panel">
+        <h2>No products found in this subcategory</h2>
+        <p>Explore other subcategories or return to the main catalog.</p>
+        <a routerLink="/products" class="btn btn-primary">All Products</a>
+      </div>
+    }
+  }
+</section>

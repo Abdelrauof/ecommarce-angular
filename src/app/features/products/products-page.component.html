@@ -1,0 +1,137 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <span>Products</span>
+    </nav>
+    <h1>All Products</h1>
+    <p>Search, filter, sort, and explore our entire catalog.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block catalog-shell">
+  <aside class="filter-sidebar">
+    <div class="filter-head">
+      <h2>Filters</h2>
+      <button type="button" class="clear-btn" (click)="clearFilters()">Reset All</button>
+    </div>
+
+    <form class="filter-form" (ngSubmit)="applyFilters(true)">
+      <div class="f-group">
+        <label for="f-keyword">Search</label>
+        <input
+          id="f-keyword"
+          type="search"
+          name="keyword"
+          [(ngModel)]="keyword"
+          placeholder="Title, brand, category..."
+        />
+      </div>
+
+      <div class="f-group">
+        <label for="f-category">Category</label>
+        <select
+          id="f-category"
+          name="selectedCategory"
+          [(ngModel)]="selectedCategory"
+          (change)="applyFilters(true)"
+        >
+          <option value="">All Categories</option>
+          @for (cat of categories(); track cat._id) {
+            <option [value]="cat._id">{{ cat.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="f-group">
+        <label for="f-brand">Brand</label>
+        <select
+          id="f-brand"
+          name="selectedBrand"
+          [(ngModel)]="selectedBrand"
+          (change)="applyFilters(true)"
+        >
+          <option value="">All Brands</option>
+          @for (brand of brands(); track brand._id) {
+            <option [value]="brand._id">{{ brand.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="f-group">
+        <label>Price Range (EGP)</label>
+        <div class="price-inputs">
+          <input
+            type="number"
+            name="minPrice"
+            [(ngModel)]="minPrice"
+            min="0"
+            placeholder="Min"
+            aria-label="Minimum price"
+          />
+          <input
+            type="number"
+            name="maxPrice"
+            [(ngModel)]="maxPrice"
+            min="0"
+            placeholder="Max"
+            aria-label="Maximum price"
+          />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary apply-btn">Apply Filters</button>
+    </form>
+  </aside>
+
+  <div class="catalog-main">
+    <div class="catalog-toolbar">
+      <p>
+        Showing <strong>{{ products().length }}</strong> of <strong>{{ totalResults() }}</strong>
+        products
+        @if (keyword) {
+          for &ldquo;{{ keyword }}&rdquo;
+        }
+      </p>
+
+      <label class="sort-box">
+        <span>Sort by</span>
+        <select name="selectedSort" [(ngModel)]="selectedSort" (change)="applyFilters(true)">
+          <option value="-sold">Best Selling</option>
+          <option value="-ratingsAverage">Top Rated</option>
+          <option value="price">Price: Low to High</option>
+          <option value="-price">Price: High to Low</option>
+          <option value="-createdAt">Newest First</option>
+        </select>
+      </label>
+    </div>
+
+    @if (errorMsg()) {
+      <div class="alert-box alert-error">{{ errorMsg() }}</div>
+    }
+
+    @if (loading()) {
+      <div class="loading-panel">Loading products...</div>
+    } @else if (products().length) {
+      <div class="product-grid catalog-grid">
+        @for (item of products(); track item._id; let idx = $index) {
+          <app-product-tile [product]="item" [eagerImage]="idx < 4" />
+        }
+      </div>
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        (pageChange)="goToPage($event)"
+      />
+    } @else {
+      <div class="empty-panel">
+        <h2>No matching products found</h2>
+        <p>Try adjusting your search keywords, category, brand, or price range.</p>
+        <button type="button" class="btn btn-primary" (click)="clearFilters()">
+          Show All Products
+        </button>
+      </div>
+    }
+  </div>
+</section>

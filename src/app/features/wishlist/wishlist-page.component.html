@@ -1,0 +1,69 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <span>Wishlist</span>
+    </nav>
+    <h1>Your Wishlist</h1>
+    <p>Keep track of items you want to revisit or add to your cart later.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block">
+  @if (errorMsg()) {
+    <div class="alert-box alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-panel">Loading saved items...</div>
+  } @else if (wishlist.items().length) {
+    <div class="wish-bar">
+      <strong>{{ wishlist.count() }} saved {{ wishlist.count() === 1 ? 'item' : 'items' }}</strong>
+      <a routerLink="/products" class="section-link">Continue Browsing &rarr;</a>
+    </div>
+
+    <div class="product-grid">
+      @for (item of wishlist.items(); track item._id) {
+        <article class="wish-card">
+          <button
+            type="button"
+            class="wish-remove"
+            [disabled]="busyId() === item._id"
+            (click)="removeItem(item._id)"
+            aria-label="Remove from wishlist"
+          >
+            &times;
+          </button>
+
+          <a [routerLink]="['/products', item._id]" class="wish-photo">
+            <img [src]="item.imageCover" [alt]="item.title" loading="lazy" />
+          </a>
+
+          <div class="wish-body">
+            <span class="wish-cat">{{ item.category?.name || 'Product' }}</span>
+            <a [routerLink]="['/products', item._id]" class="wish-title">{{ item.title }}</a>
+
+            <div class="wish-footer">
+              <strong>{{ item.priceAfterDiscount ?? item.price }} EGP</strong>
+              <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="busyId() === item._id"
+                (click)="moveToCart(item)"
+              >
+                Add to Cart
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="empty-panel">
+      <h2>Your wishlist is empty</h2>
+      <p>Tap the heart icon on any product to save it here.</p>
+      <a routerLink="/products" class="btn btn-primary">Explore Products</a>
+    </div>
+  }
+</section>

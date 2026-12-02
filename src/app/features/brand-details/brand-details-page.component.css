@@ -1,0 +1,51 @@
+.brand-banner-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.brand-badge-img {
+  width: 82px;
+  height: 82px;
+  border-radius: 14px;
+  background: #fff;
+  padding: 10px;
+  display: grid;
+  place-items: center;
+}
+
+.brand-badge-img img {
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.brand-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.brand-bar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.brand-bar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.brand-bar select {
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
+  background: #fff;
+}

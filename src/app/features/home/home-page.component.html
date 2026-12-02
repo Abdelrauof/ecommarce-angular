@@ -1,0 +1,297 @@
+<section class="hero-band">
+  <div class="shell-container hero-layout">
+    <div
+      class="hero-carousel"
+      (mouseenter)="stopAutoSlide()"
+      (mouseleave)="startAutoSlide()"
+    >
+      <div
+        class="hero-track"
+        [style.transform]="'translateX(-' + activeSlide() * 100 + '%)'"
+      >
+        @for (slide of slides; track slide.title; let idx = $index) {
+          <article
+            class="hero-slide"
+            [class]="slide.themeClass"
+            [class.is-current]="idx === activeSlide()"
+          >
+            <div class="hero-copy">
+              <span class="hero-badge">{{ slide.badge }}</span>
+              <h1>{{ slide.title }}</h1>
+              <p>{{ slide.subtitle }}</p>
+              <div class="hero-cta-row">
+                <a
+                  class="btn hero-btn-primary"
+                  [routerLink]="slide.ctaLink"
+                  [queryParams]="slide.queryParams"
+                >
+                  {{ slide.ctaLabel }}
+                </a>
+                <a class="btn hero-btn-ghost" routerLink="/categories">Explore Categories</a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="carousel-arrow prev"
+        (click)="stepSlide(-1)"
+        aria-label="Previous slide"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 6 9 12l6 6" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="carousel-arrow next"
+        (click)="stepSlide(1)"
+        aria-label="Next slide"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+
+      <div class="carousel-dots">
+        @for (slide of slides; track slide.title; let idx = $index) {
+          <button
+            type="button"
+            [class.active]="idx === activeSlide()"
+            (click)="activeSlide.set(idx)"
+            [attr.aria-label]="'Go to slide ' + (idx + 1)"
+          ></button>
+        }
+      </div>
+    </div>
+
+    <div class="hero-side-cards">
+      <a
+        class="side-promo promo-electronics"
+        [routerLink]="
+          electronicsCategoryId() ? ['/categories', electronicsCategoryId()] : ['/products']
+        "
+      >
+        <span class="promo-kicker">Featured Collection</span>
+        <h2>Smart Electronics</h2>
+        <p>Laptops, audio, and daily tech essentials.</p>
+        <strong>Shop Electronics &rarr;</strong>
+      </a>
+
+      <a
+        class="side-promo promo-fashion"
+        [routerLink]="fashionCategoryId() ? ['/categories', fashionCategoryId()] : ['/products']"
+      >
+        <span class="promo-kicker">Fresh Arrivals</span>
+        <h2>Trending Fashion</h2>
+        <p>Curated styles across apparel and accessories.</p>
+        <strong>Explore Fashion &rarr;</strong>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="trust-strip">
+  <div class="shell-container trust-grid">
+    <div class="trust-card">
+      <span class="trust-icon">01</span>
+      <div>
+        <strong>Free Delivery</strong>
+        <small>On orders over 500 EGP</small>
+      </div>
+    </div>
+    <div class="trust-card">
+      <span class="trust-icon">02</span>
+      <div>
+        <strong>Flexible Payments</strong>
+        <small>Cash on delivery or Stripe card</small>
+      </div>
+    </div>
+    <div class="trust-card">
+      <span class="trust-icon">03</span>
+      <div>
+        <strong>14-Day Returns</strong>
+        <small>Hassle-free exchanges</small>
+      </div>
+    </div>
+    <div class="trust-card">
+      <span class="trust-icon">04</span>
+      <div>
+        <strong>Verified Reviews</strong>
+        <small>Rated by real customers</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+@if (errorMsg()) {
+  <div class="shell-container" style="margin-top: 20px">
+    <div class="alert-box alert-error">{{ errorMsg() }}</div>
+  </div>
+}
+
+<section class="shell-container section-block">
+  <div class="section-head">
+    <div>
+      <h2>Shop by <span>Category</span></h2>
+      <p>Browse every department or jump straight to a category.</p>
+    </div>
+    <div class="head-controls">
+      <button type="button" class="track-btn" (click)="scrollTrack(-1)" aria-label="Scroll left">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 6 9 12l6 6" />
+        </svg>
+      </button>
+      <button type="button" class="track-btn" (click)="scrollTrack(1)" aria-label="Scroll right">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+      <a routerLink="/categories" class="section-link">All Categories &rarr;</a>
+    </div>
+  </div>
+
+  @if (categories().length) {
+    <div #catTrack class="category-track">
+      @for (cat of categories(); track cat._id) {
+        <a [routerLink]="['/categories', cat._id]" class="category-card">
+          <img [src]="cat.image" [alt]="cat.name" loading="lazy" />
+          <strong>{{ cat.name }}</strong>
+        </a>
+      }
+    </div>
+  } @else if (loading()) {
+    <div class="loading-panel">Loading categories...</div>
+  }
+</section>
+
+<section class="shell-container deal-banners">
+  <article class="deal-banner deal-green">
+    <div>
+      <span class="deal-tag">Top Rated Picks</span>
+      <h3>Customer Favorites</h3>
+      <p>Shop the highest-rated products loved across electronics and fashion.</p>
+      <a routerLink="/products" [queryParams]="{ sort: '-ratingsAverage' }" class="btn deal-cta">
+        Explore Top Rated &rarr;
+      </a>
+    </div>
+  </article>
+
+  <article class="deal-banner deal-orange">
+    <div>
+      <span class="deal-tag">Best Value</span>
+      <h3>Price Drops &amp; Savings</h3>
+      <p>Find great value deals starting from budget-friendly everyday essentials.</p>
+      <a routerLink="/products" [queryParams]="{ sort: 'price' }" class="btn deal-cta">
+        Shop Lowest Prices &rarr;
+      </a>
+    </div>
+  </article>
+</section>
+
+<section class="featured-band section-block">
+  <div class="shell-container">
+    <div class="section-head">
+      <div>
+        <h2>Featured <span>Products</span></h2>
+        <p>Filter highlights by collection or browse the full catalog.</p>
+      </div>
+      <a routerLink="/products" class="section-link">View All Products &rarr;</a>
+    </div>
+
+    <div class="tab-bar" role="tablist">
+      <button
+        type="button"
+        class="tab-chip"
+        [class.active]="activeTab() === 'all'"
+        (click)="activeTab.set('all')"
+      >
+        All Featured
+      </button>
+      <button
+        type="button"
+        class="tab-chip"
+        [class.active]="activeTab() === 'top-rated'"
+        (click)="activeTab.set('top-rated')"
+      >
+        Top Rated
+      </button>
+      @for (cat of populatedCategories(); track cat._id) {
+        <button
+          type="button"
+          class="tab-chip"
+          [class.active]="activeTab() === cat._id"
+          (click)="activeTab.set(cat._id)"
+        >
+          {{ cat.name }}
+        </button>
+      }
+    </div>
+
+    @if (loading()) {
+      <div class="loading-panel">Loading featured products...</div>
+    } @else {
+      <div class="product-grid">
+        @for (item of filteredFeatured(); track item._id; let idx = $index) {
+          <app-product-tile [product]="item" [eagerImage]="idx < 4" />
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="shell-container section-block">
+  <div class="section-head">
+    <div>
+      <h2>Popular <span>Brands</span></h2>
+      <p>Shop directly from trusted manufacturers and labels.</p>
+    </div>
+    <a routerLink="/brands" class="section-link">All Brands &rarr;</a>
+  </div>
+
+  @if (brands().length) {
+    <div class="brands-strip">
+      @for (brand of brands(); track brand._id) {
+        <a [routerLink]="['/brands', brand._id]" class="brand-chip-card">
+          <img [src]="brand.image" [alt]="brand.name" loading="lazy" />
+          <span>{{ brand.name }}</span>
+        </a>
+      }
+    </div>
+  }
+</section>
+
+<section class="shell-container promo-bottom">
+  <form class="newsletter-box" (ngSubmit)="submitNewsletter()">
+    <span class="nl-badge">Newsletter</span>
+    <h2>Get Fresh Deals in Your Inbox</h2>
+    <p>Weekly seasonal offers, new arrivals, and exclusive promo codes.</p>
+    <div class="nl-input-row">
+      <input
+        type="email"
+        name="newsletterEmail"
+        [(ngModel)]="newsletterEmail"
+        placeholder="Enter your email address"
+        required
+      />
+      <button type="submit" class="btn btn-primary">
+        {{ newsletterDone() ? 'Subscribed' : 'Subscribe' }}
+      </button>
+    </div>
+    @if (newsletterDone()) {
+      <small class="nl-confirm">You are subscribed for weekly updates.</small>
+    }
+  </form>
+
+  <div class="app-box">
+    <span class="app-badge">Mobile Experience</span>
+    <h2>Shop Faster Anywhere</h2>
+    <p>Track deliveries, save wishlists, and check out in seconds from your phone.</p>
+    <div class="app-actions">
+      <a routerLink="/products" class="btn btn-primary">Start Shopping</a>
+      <a routerLink="/orders" class="btn btn-outline app-secondary">Track Orders</a>
+    </div>
+  </div>
+</section>

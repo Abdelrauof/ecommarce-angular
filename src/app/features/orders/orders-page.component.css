@@ -1,0 +1,111 @@
+.orders-stack {
+  display: grid;
+  gap: 18px;
+}
+
+.order-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #fff;
+  overflow: hidden;
+}
+
+.order-top {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.order-kicker {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.order-top h2 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+}
+
+.status-badges {
+  display: flex;
+  gap: 8px;
+}
+
+.status-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-pill.paid,
+.status-pill.delivered {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.order-meta-bar {
+  padding: 12px 20px;
+  background: var(--surface-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.order-lines {
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.order-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+.order-line img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.line-copy strong {
+  display: block;
+  font-size: 0.84rem;
+}
+
+.line-copy small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.order-bottom {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.order-total {
+  font-size: 1.08rem;
+  color: var(--brand-dark);
+}

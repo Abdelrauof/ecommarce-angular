@@ -1,0 +1,209 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <a routerLink="/cart">Cart</a>
+      <span>/</span>
+      <span>Checkout</span>
+    </nav>
+    <h1>Checkout</h1>
+    <p>Choose your delivery address and select Cash on Delivery or Online Card payment.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block">
+  @if (errorMsg()) {
+    <div class="alert-box alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-panel">Preparing checkout...</div>
+  } @else if (cart.entries().length) {
+    <form [formGroup]="form" (ngSubmit)="submitOrder()" class="checkout-grid" novalidate>
+      <div class="checkout-left">
+        @if (auth.isLoggedIn() && addressService.addresses().length) {
+          <section class="panel-card">
+            <div class="panel-title">
+              <h2>Saved Addresses</h2>
+              <button type="button" class="link-action" (click)="useNewAddress()">
+                + Enter New Address
+              </button>
+            </div>
+            <div class="saved-grid">
+              @for (addr of addressService.addresses(); track addr._id) {
+                <button
+                  type="button"
+                  class="saved-chip"
+                  [class.selected]="selectedAddressId() === addr._id"
+                  (click)="pickSavedAddress(addr)"
+                >
+                  <strong>{{ addr.name }}</strong>
+                  <span>{{ addr.details }}</span>
+                  <small>{{ addr.city }} &bull; {{ addr.phone }}</small>
+                </button>
+              }
+            </div>
+          </section>
+        }
+
+        <section class="panel-card">
+          <h2>Shipping Address</h2>
+          <div class="addr-fields">
+            <div class="field">
+              <label for="co-city">City</label>
+              <input
+                id="co-city"
+                type="text"
+                formControlName="city"
+                placeholder="Cairo, Giza, Alexandria..."
+              />
+              @if (form.controls.city.touched && form.controls.city.invalid) {
+                <span class="field-error">Enter your delivery city.</span>
+              }
+            </div>
+
+            <div class="field">
+              <label for="co-phone">Mobile Phone</label>
+              <input id="co-phone" type="tel" formControlName="phone" placeholder="01012345678" />
+              @if (form.controls.phone.touched && form.controls.phone.invalid) {
+                <span class="field-error">Enter a valid Egyptian phone number.</span>
+              }
+            </div>
+
+            <div class="field full">
+              <label for="co-details">Street Address Details</label>
+              <textarea
+                id="co-details"
+                rows="3"
+                formControlName="details"
+                placeholder="Street name, building number, floor, apartment..."
+              ></textarea>
+              @if (form.controls.details.touched && form.controls.details.invalid) {
+                <span class="field-error"
+                  >Enter at least 5 characters for your street address.</span
+                >
+              }
+            </div>
+
+            @if (auth.isLoggedIn() && !selectedAddressId()) {
+              <div class="field full save-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" formControlName="saveAddress" />
+                  <span>Save this address to my account for future orders</span>
+                </label>
+                @if (form.controls.saveAddress.value) {
+                  <input
+                    type="text"
+                    formControlName="addressLabel"
+                    placeholder="Address label (e.g. Home, Work)"
+                    class="label-input"
+                  />
+                }
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <h2>Payment Method</h2>
+          <div class="payment-choices">
+            <label
+              class="pay-option"
+              [class.active]="paymentMethod() === 'cash'"
+              (click)="paymentMethod.set('cash')"
+            >
+              <input
+                type="radio"
+                name="payMethod"
+                [checked]="paymentMethod() === 'cash'"
+                (change)="paymentMethod.set('cash')"
+              />
+              <div>
+                <strong>Cash on Delivery</strong>
+                <small>Pay in cash when your order arrives.</small>
+              </div>
+            </label>
+
+            <label
+              class="pay-option"
+              [class.active]="paymentMethod() === 'online'"
+              (click)="paymentMethod.set('online')"
+            >
+              <input
+                type="radio"
+                name="payMethod"
+                [checked]="paymentMethod() === 'online'"
+                (change)="paymentMethod.set('online')"
+              />
+              <div>
+                <strong>Pay Online (Credit / Debit Card)</strong>
+                <small>Redirect safely to Stripe Checkout to pay by card.</small>
+              </div>
+            </label>
+          </div>
+
+          @if (!auth.isLoggedIn() && paymentMethod() === 'online') {
+            <div class="alert-box alert-info" style="margin-top: 12px">
+              Sign in is required for online Stripe payments.
+              <a routerLink="/login" [queryParams]="{ returnUrl: '/checkout' }">Sign in now</a>
+            </div>
+          }
+        </section>
+      </div>
+
+      <aside class="checkout-summary">
+        <h2>Order Summary</h2>
+        <div class="sum-items">
+          @for (line of cart.entries(); track line.product._id) {
+            <div class="sum-row">
+              <img [src]="line.product.imageCover" [alt]="line.product.title" />
+              <div>
+                <strong>{{ line.product.title }}</strong>
+                <small>{{ line.count }} &times; {{ cart.unitPrice(line) }} EGP</small>
+              </div>
+              <span>{{ cart.lineAmount(line) }} EGP</span>
+            </div>
+          }
+        </div>
+
+        <div class="sum-totals">
+          <div>
+            <span>Subtotal</span>
+            <strong>{{ cart.subtotal() }} EGP</strong>
+          </div>
+          @if (cart.discountedTotal() !== null) {
+            <div>
+              <span>Discount</span>
+              <strong class="green-txt"
+                >-{{ cart.subtotal() - cart.discountedTotal()! }} EGP</strong
+              >
+            </div>
+          }
+          <div>
+            <span>Shipping</span>
+            <strong class="green-txt">FREE</strong>
+          </div>
+          <div class="grand-total">
+            <span>Total</span>
+            <strong>{{ cart.finalTotal() }} EGP</strong>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary submit-order-btn"
+          [disabled]="submitting() || (!auth.isLoggedIn() && paymentMethod() === 'online')"
+        >
+          {{
+            submitting()
+              ? 'Processing...'
+              : paymentMethod() === 'online'
+                ? 'Continue to Stripe Payment'
+                : 'Place Cash Order'
+          }}
+        </button>
+      </aside>
+    </form>
+  }
+</section>

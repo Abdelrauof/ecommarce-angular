@@ -1,0 +1,54 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <span>Categories</span>
+    </nav>
+    <h1>Shop by Category</h1>
+    <p>Browse departments and dive into specific subcategories.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block">
+  @if (errorMsg()) {
+    <div class="alert-box alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-panel">Loading categories...</div>
+  } @else if (categories().length) {
+    <div class="cat-grid">
+      @for (cat of categories(); track cat._id) {
+        <article class="cat-card">
+          <a [routerLink]="['/categories', cat._id]" class="cat-cover">
+            <img [src]="cat.image" [alt]="cat.name" loading="lazy" />
+          </a>
+          <div class="cat-body">
+            <div class="cat-top">
+              <h2>
+                <a [routerLink]="['/categories', cat._id]">{{ cat.name }}</a>
+              </h2>
+              <a [routerLink]="['/categories', cat._id]" class="view-link">View &rarr;</a>
+            </div>
+
+            @if (getSubcategories(cat._id).length) {
+              <div class="sub-chips">
+                @for (sub of getSubcategories(cat._id).slice(0, 4); track sub._id) {
+                  <a [routerLink]="['/subcategories', sub._id]" class="sub-chip">{{ sub.name }}</a>
+                }
+              </div>
+            } @else {
+              <p class="no-subs">Explore all items in {{ cat.name }}</p>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="empty-panel">
+      <h2>No categories found</h2>
+      <p>Please try refreshing the page.</p>
+    </div>
+  }
+</section>

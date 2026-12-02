@@ -1,0 +1,98 @@
+<section class="auth-wrap">
+  <div class="auth-shell">
+    <aside class="auth-banner">
+      <a routerLink="/" class="auth-banner-brand">FreshCart</a>
+      <div>
+        <h2>Create your FreshCart account</h2>
+        <p>
+          Join thousands of shoppers enjoying daily deals, saved addresses, and seamless online or
+          cash-on-delivery checkout.
+        </p>
+      </div>
+      <ul class="auth-points">
+        <li>&#10003; Save favorites to your Wishlist</li>
+        <li>&#10003; Track orders in real time</li>
+        <li>&#10003; Manage multiple delivery addresses</li>
+      </ul>
+    </aside>
+
+    <div class="auth-form-pane">
+      <h1>Create Account</h1>
+      <p class="auth-sub">Fill in your details to get started.</p>
+
+      @if (errorMsg()) {
+        <div class="alert-box alert-error" role="alert">{{ errorMsg() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="form-grid" novalidate>
+        <div class="form-field">
+          <label for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" formControlName="name" placeholder="Ahmed Mohamed" />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <span class="field-error">Name must be at least 3 characters.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="reg-email">Email Address</label>
+          <input
+            id="reg-email"
+            type="email"
+            formControlName="email"
+            placeholder="name@example.com"
+          />
+          @if (form.controls.email.touched && form.controls.email.invalid) {
+            <span class="field-error">Enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="reg-phone">Phone Number</label>
+          <input id="reg-phone" type="tel" formControlName="phone" placeholder="01012345678" />
+          @if (form.controls.phone.touched && form.controls.phone.invalid) {
+            <span class="field-error"
+              >Enter a valid Egyptian mobile number (e.g. 01012345678).</span
+            >
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="reg-password">Password</label>
+          <div class="pwd-wrap">
+            <input
+              id="reg-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="At least 6 characters"
+            />
+            <button type="button" class="pwd-toggle" (click)="showPassword.set(!showPassword())">
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <span class="field-error">Password must be at least 6 characters.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="reg-repassword">Confirm Password</label>
+          <input
+            id="reg-repassword"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="rePassword"
+            placeholder="Re-enter your password"
+          />
+          @if (form.controls.rePassword.touched && form.hasError('mismatch')) {
+            <span class="field-error">Passwords do not match.</span>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary submit-full" [disabled]="submitting()">
+          {{ submitting() ? 'Creating account...' : 'Create Account' }}
+        </button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+    </div>
+  </div>
+</section>

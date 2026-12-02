@@ -1,0 +1,91 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <a routerLink="/categories">Categories</a>
+      <span>/</span>
+      <span>{{ category()?.name || 'Category Details' }}</span>
+    </nav>
+
+    @if (category(); as cat) {
+      <div class="cat-hero-row">
+        @if (cat.image) {
+          <img [src]="cat.image" [alt]="cat.name" class="cat-thumb" />
+        }
+        <div>
+          <h1>{{ cat.name }}</h1>
+          <p>Browse subcategories and products available in {{ cat.name }}.</p>
+        </div>
+      </div>
+    } @else {
+      <h1>Category Details</h1>
+    }
+  </div>
+</section>
+
+<section class="shell-container section-block">
+  @if (errorMsg()) {
+    <div class="alert-box alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-panel">Loading category details...</div>
+  } @else {
+    @if (subcategories().length) {
+      <div class="subs-section">
+        <div class="section-head">
+          <div>
+            <h2>
+              Subcategories in <span>{{ category()?.name }}</span>
+            </h2>
+            <p>{{ subcategories().length }} subcategories available</p>
+          </div>
+        </div>
+        <div class="subs-grid">
+          @for (sub of subcategories(); track sub._id) {
+            <a [routerLink]="['/subcategories', sub._id]" class="sub-card">
+              <strong>{{ sub.name }}</strong>
+              <span>Browse items &rarr;</span>
+            </a>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="cat-toolbar">
+      <p>
+        Showing <strong>{{ products().length }}</strong> of
+        <strong>{{ totalResults() }}</strong> products
+      </p>
+      <label>
+        Sort by
+        <select [(ngModel)]="sortBy" (change)="onSortChange()">
+          <option value="-sold">Best Selling</option>
+          <option value="-ratingsAverage">Top Rated</option>
+          <option value="price">Price: Low to High</option>
+          <option value="-price">Price: High to Low</option>
+        </select>
+      </label>
+    </div>
+
+    @if (products().length) {
+      <div class="product-grid">
+        @for (item of products(); track item._id; let idx = $index) {
+          <app-product-tile [product]="item" [eagerImage]="idx < 4" />
+        }
+      </div>
+      <app-pagination
+        [currentPage]="currentPage()"
+        [totalPages]="totalPages()"
+        (pageChange)="goToPage($event)"
+      />
+    } @else {
+      <div class="empty-panel">
+        <h2>No products listed in this category yet</h2>
+        <p>Try exploring one of the subcategories above or view the full product catalog.</p>
+        <a routerLink="/products" class="btn btn-primary">Browse All Products</a>
+      </div>
+    }
+  }
+</section>

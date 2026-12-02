@@ -1,0 +1,54 @@
+<section class="page-hero">
+  <div class="shell-container">
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <span>Brands</span>
+    </nav>
+    <h1>Our Brands</h1>
+    <p>Explore every official brand featured in our catalog.</p>
+  </div>
+</section>
+
+<section class="shell-container section-block">
+  @if (errorMsg()) {
+    <div class="alert-box alert-error">{{ errorMsg() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-panel">Loading brands...</div>
+  } @else {
+    <div class="brand-toolbar">
+      <p>
+        Showing <strong>{{ visibleBrands().length }}</strong> of
+        <strong>{{ allBrands().length }}</strong> brands
+      </p>
+      <input
+        type="search"
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+        placeholder="Filter brands by name..."
+        aria-label="Filter brands by name"
+      />
+    </div>
+
+    @if (visibleBrands().length) {
+      <div class="brands-grid">
+        @for (brand of visibleBrands(); track brand._id) {
+          <a [routerLink]="['/brands', brand._id]" class="brand-card">
+            <div class="brand-logo-wrap">
+              <img [src]="brand.image" [alt]="brand.name" loading="lazy" />
+            </div>
+            <strong>{{ brand.name }}</strong>
+            <span>Explore brand &rarr;</span>
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="empty-panel">
+        <h2>No matching brands</h2>
+        <p>Try a different brand name.</p>
+      </div>
+    }
+  }
+</section>

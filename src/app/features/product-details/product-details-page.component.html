@@ -1,0 +1,347 @@
+<section class="shell-container detail-wrap">
+  @if (loading()) {
+    <div class="loading-panel">Loading product details...</div>
+  } @else if (errorMsg()) {
+    <div class="empty-panel">
+      <h2>Product Unavailable</h2>
+      <p>{{ errorMsg() }}</p>
+      <a routerLink="/products" class="btn btn-primary">Back to Products</a>
+    </div>
+  } @else if (product(); as item) {
+    <nav class="detail-crumbs" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>/</span>
+      <a routerLink="/products">Products</a>
+      @if (item.category; as cat) {
+        <span>/</span>
+        <a [routerLink]="['/categories', cat._id]">{{ cat.name }}</a>
+      }
+      <span>/</span>
+      <span>{{ item.title }}</span>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="gallery-col">
+        <div class="hero-image">
+          <img [src]="activeImage()" [alt]="item.title" />
+          @if (discountPercent() > 0) {
+            <span class="sale-badge">-{{ discountPercent() }}% OFF</span>
+          }
+        </div>
+        @if (galleryImages().length > 1) {
+          <div class="thumb-row">
+            @for (imgUrl of galleryImages(); track imgUrl) {
+              <button
+                type="button"
+                class="thumb-btn"
+                [class.active]="activeImage() === imgUrl"
+                (click)="activeImage.set(imgUrl)"
+              >
+                <img [src]="imgUrl" [alt]="item.title" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="info-col">
+        <div class="chip-links">
+          @if (item.category; as cat) {
+            <a [routerLink]="['/categories', cat._id]" class="meta-chip">{{ cat.name }}</a>
+          }
+          @if (item.brand; as brand) {
+            <a [routerLink]="['/brands', brand._id]" class="meta-chip brand-chip">
+              Brand: {{ brand.name }}
+            </a>
+          }
+          @for (sub of item.subcategory ?? []; track sub._id) {
+            <a [routerLink]="['/subcategories', sub._id]" class="meta-chip sub-chip">
+              {{ sub.name }}
+            </a>
+          }
+        </div>
+
+        <h1>{{ item.title }}</h1>
+
+        <div class="rating-row">
+          <span class="stars">&#9733; {{ item.ratingsAverage ?? 4.5 }}</span>
+          <small>({{ item.ratingsQuantity ?? 0 }} ratings)</small>
+          @if (item.sold) {
+            <span class="sep">&bull;</span>
+            <small>{{ item.sold }}+ sold</small>
+          }
+          <span class="sep">&bull;</span>
+          <span class="stock-pill">
+            {{ (item.quantity ?? 1) > 0 ? 'In Stock (' + item.quantity + ' left)' : 'Out of Stock' }}
+          </span>
+        </div>
+
+        <div class="price-row">
+          <strong>{{ effectivePrice() }} EGP</strong>
+          @if (discountPercent() > 0) {
+            <del>{{ item.price }} EGP</del>
+            <span class="save-badge">Save {{ savingsAmount() }} EGP</span>
+          }
+        </div>
+
+        <p class="product-desc">
+          {{ item.description || 'Quality verified item ready for fast delivery.' }}
+        </p>
+
+        <div class="qty-summary-row">
+          <div class="qty-control">
+            <button type="button" (click)="changeQty(-1)" aria-label="Decrease quantity">&minus;</button>
+            <span>{{ quantity() }}</span>
+            <button type="button" (click)="changeQty(1)" aria-label="Increase quantity">+</button>
+          </div>
+          <span class="total-preview">
+            Total Price: <strong>{{ totalSelectedPrice() }} EGP</strong>
+          </span>
+        </div>
+
+        <div class="cta-row">
+          <button
+            type="button"
+            class="btn btn-primary action-flex"
+            [disabled]="cartBusy() || buyNowBusy()"
+            (click)="addToCart()"
+          >
+            {{ cartBusy() ? 'Adding...' : 'Add to Cart' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn buy-now-btn action-flex"
+            [disabled]="cartBusy() || buyNowBusy()"
+            (click)="buyNow()"
+          >
+            {{ buyNowBusy() ? 'Redirecting...' : 'Buy Now' }}
+          </button>
+        </div>
+
+        <div class="secondary-actions">
+          <button
+            type="button"
+            class="btn btn-outline wish-btn"
+            [class.liked]="wishlist.hasProduct(item._id)"
+            (click)="toggleWishlist()"
+          >
+            {{ wishlist.hasProduct(item._id) ? 'In Wishlist ♥' : 'Add to Wishlist ♡' }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline"
+            [class.liked]="compare.isSelected(item._id)"
+            (click)="toggleCompare()"
+          >
+            {{ compare.isSelected(item._id) ? 'Comparing' : 'Compare' }}
+          </button>
+          <button type="button" class="btn btn-outline" (click)="shareProduct()">Share</button>
+        </div>
+
+        <div class="perks-box">
+          <div><strong>Free Delivery</strong><span>Orders over 500 EGP</span></div>
+          <div><strong>Easy Returns</strong><span>14-day return policy</span></div>
+          <div><strong>Secure Payment</strong><span>Cash or Stripe online</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="pdp-tabs-card">
+      <div class="pdp-tab-bar" role="tablist">
+        <button
+          type="button"
+          class="pdp-tab"
+          [class.active]="activeTab() === 'details'"
+          (click)="activeTab.set('details')"
+        >
+          Product Details
+        </button>
+        <button
+          type="button"
+          class="pdp-tab"
+          [class.active]="activeTab() === 'reviews'"
+          (click)="activeTab.set('reviews')"
+        >
+          Reviews ({{ reviews().length || item.ratingsQuantity || 0 }})
+        </button>
+        <button
+          type="button"
+          class="pdp-tab"
+          [class.active]="activeTab() === 'shipping'"
+          (click)="activeTab.set('shipping')"
+        >
+          Shipping &amp; Returns
+        </button>
+      </div>
+
+      <div class="pdp-tab-body">
+        @if (activeTab() === 'details') {
+          <div class="details-tab">
+            <div>
+              <h3>About this Product</h3>
+              <p class="full-desc">
+                {{ item.description || 'Quality verified item sourced directly from trusted brands.' }}
+              </p>
+            </div>
+
+            <div class="spec-grid">
+              <div class="spec-card">
+                <h4>Product Information</h4>
+                <ul>
+                  <li><span>Category</span><strong>{{ item.category?.name || 'General' }}</strong></li>
+                  <li><span>Subcategory</span><strong>{{ subcategoryNames(item) }}</strong></li>
+                  <li><span>Brand</span><strong>{{ item.brand?.name || 'FreshCart' }}</strong></li>
+                  <li><span>Availability</span><strong>{{ item.quantity ?? 'Available' }} in stock</strong></li>
+                  <li><span>Items Sold</span><strong>{{ item.sold ?? 0 }}+ sold</strong></li>
+                  <li><span>Product ID</span><strong>{{ item._id }}</strong></li>
+                </ul>
+              </div>
+
+              <div class="spec-card">
+                <h4>Key Highlights</h4>
+                <ul class="highlights">
+                  <li>&#10003; 100% Authentic &amp; Verified Brand Quality</li>
+                  <li>&#10003; Fast Nationwide Delivery &amp; Protective Packaging</li>
+                  <li>&#10003; Eligible for 14-Day Returns &amp; Exchanges</li>
+                  <li>&#10003; Available for Both Cash &amp; Online Checkout</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        } @else if (activeTab() === 'reviews') {
+          <div class="reviews-tab">
+            <div class="rating-summary-card">
+              <div class="avg-block">
+                <strong>{{ item.ratingsAverage ?? 4.5 }}</strong>
+                <span class="avg-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                <small>Based on {{ reviews().length || item.ratingsQuantity || 0 }} reviews</small>
+              </div>
+              <div class="bars-block">
+                @for (row of ratingBreakdown(); track row.star) {
+                  <div class="bar-row">
+                    <span>{{ row.star }} star</span>
+                    <div class="bar-track"><div class="bar-fill" [style.width.%]="row.percent"></div></div>
+                    <small>{{ row.percent }}%</small>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="reviews-layout">
+              <div class="review-form-card">
+                <h3>{{ editingReviewId() ? 'Edit Your Review' : 'Write a Review' }}</h3>
+                @if (auth.isLoggedIn()) {
+                  <form [formGroup]="reviewForm" (ngSubmit)="submitReview()" class="rev-form">
+                    <label>
+                      Rating (1–5)
+                      <select formControlName="rating">
+                        <option [ngValue]="5">5 Stars — Excellent</option>
+                        <option [ngValue]="4">4 Stars — Good</option>
+                        <option [ngValue]="3">3 Stars — Average</option>
+                        <option [ngValue]="2">2 Stars — Fair</option>
+                        <option [ngValue]="1">1 Star — Poor</option>
+                      </select>
+                    </label>
+                    <label>
+                      Review
+                      <textarea
+                        rows="3"
+                        formControlName="review"
+                        placeholder="Share your experience with this product..."
+                      ></textarea>
+                    </label>
+                    <div class="rev-btns">
+                      <button type="submit" class="btn btn-primary" [disabled]="reviewBusy()">
+                        {{ reviewBusy() ? 'Saving...' : editingReviewId() ? 'Update Review' : 'Post Review' }}
+                      </button>
+                      @if (editingReviewId()) {
+                        <button type="button" class="btn btn-outline" (click)="cancelEdit()">Cancel</button>
+                      }
+                    </div>
+                  </form>
+                } @else {
+                  <p class="muted-text">Sign in to share your review for this product.</p>
+                  <a
+                    routerLink="/login"
+                    [queryParams]="{ returnUrl: '/products/' + item._id }"
+                    class="btn btn-outline"
+                  >
+                    Sign In to Review
+                  </a>
+                }
+              </div>
+
+              <div class="reviews-list">
+                @if (reviews().length) {
+                  @for (rev of reviews(); track rev._id) {
+                    <article class="review-item">
+                      <div class="rev-top">
+                        <div>
+                          <strong>{{ rev.user?.name || 'Verified Buyer' }}</strong>
+                          <small>{{ rev.createdAt | date: 'mediumDate' }}</small>
+                        </div>
+                        <span class="rev-stars">&#9733; {{ rev.rating }} / 5</span>
+                      </div>
+                      <p>{{ rev.review }}</p>
+                      @if (isOwnReview(rev)) {
+                        <div class="rev-owner-actions">
+                          <button type="button" (click)="startEditReview(rev)">Edit</button>
+                          <button type="button" class="danger-txt" (click)="removeReview(rev._id)">
+                            Delete
+                          </button>
+                        </div>
+                      }
+                    </article>
+                  }
+                } @else {
+                  <div class="empty-panel">
+                    <p>No written reviews yet. Be the first to review this product!</p>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="shipping-grid">
+            <article class="ship-card ship-green">
+              <h3>Shipping Information</h3>
+              <ul>
+                <li>&#10003; Free delivery on orders over 500 EGP</li>
+                <li>&#10003; Standard delivery: 2–4 business days</li>
+                <li>&#10003; Express shipping available at checkout</li>
+                <li>&#10003; Real-time tracking from your Orders page</li>
+              </ul>
+            </article>
+
+            <article class="ship-card ship-slate">
+              <h3>Returns &amp; Refunds</h3>
+              <ul>
+                <li>&#10003; 14-day hassle-free return policy</li>
+                <li>&#10003; Items must remain unused with original packaging</li>
+                <li>&#10003; Full refund or instant exchange for damaged goods</li>
+                <li>&#10003; Dedicated 24/7 customer support via Contact Us</li>
+              </ul>
+            </article>
+          </div>
+        }
+      </div>
+    </section>
+
+    @if (related().length) {
+      <section class="related-section">
+        <div class="section-head">
+          <h2>Related <span>Products</span></h2>
+          <a [routerLink]="['/categories', item.category?._id]" class="section-link">
+            More in Category &rarr;
+          </a>
+        </div>
+        <div class="product-grid">
+          @for (rel of related(); track rel._id) {
+            <app-product-tile [product]="rel" />
+          }
+        </div>
+      </section>
+    }
+  }
+</section>

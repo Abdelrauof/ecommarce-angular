@@ -1,0 +1,99 @@
+@if (compare.count() > 0) {
+  <div class="compare-bar">
+    <div class="shell-container bar-inner">
+      <div class="bar-left">
+        <strong>Compare ({{ compare.count() }}/4)</strong>
+        <div class="thumb-strip">
+          @for (item of compare.selected(); track item._id) {
+            <span class="thumb-chip">
+              <img [src]="item.imageCover" [alt]="item.title" />
+              <button type="button" (click)="compare.remove(item._id)" aria-label="Remove item">
+                &times;
+              </button>
+            </span>
+          }
+        </div>
+      </div>
+      <div class="bar-actions">
+        <button type="button" class="btn btn-outline" (click)="compare.clear()">Clear</button>
+        <button type="button" class="btn btn-primary" (click)="compare.drawerOpen.set(true)">
+          Compare Now
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (compare.drawerOpen() && compare.count() > 0) {
+  <div class="cmp-backdrop" (click)="compare.drawerOpen.set(false)">
+    <div class="cmp-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="cmp-header">
+        <h2>Product Comparison</h2>
+        <button type="button" (click)="compare.drawerOpen.set(false)" aria-label="Close">
+          &times;
+        </button>
+      </div>
+      <div class="cmp-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              @for (item of compare.selected(); track item._id) {
+                <th>
+                  <a [routerLink]="['/products', item._id]" (click)="compare.drawerOpen.set(false)">
+                    <img [src]="item.imageCover" [alt]="item.title" />
+                    <span>{{ item.title }}</span>
+                  </a>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Price</td>
+              @for (item of compare.selected(); track item._id) {
+                <td>
+                  <strong>{{ item.priceAfterDiscount ?? item.price }} EGP</strong>
+                </td>
+              }
+            </tr>
+            <tr>
+              <td>Category</td>
+              @for (item of compare.selected(); track item._id) {
+                <td>{{ item.category?.name || '—' }}</td>
+              }
+            </tr>
+            <tr>
+              <td>Brand</td>
+              @for (item of compare.selected(); track item._id) {
+                <td>{{ item.brand?.name || '—' }}</td>
+              }
+            </tr>
+            <tr>
+              <td>Rating</td>
+              @for (item of compare.selected(); track item._id) {
+                <td>&#9733; {{ item.ratingsAverage ?? 4.5 }} ({{ item.ratingsQuantity ?? 0 }})</td>
+              }
+            </tr>
+            <tr>
+              <td>Stock</td>
+              @for (item of compare.selected(); track item._id) {
+                <td>{{ (item.quantity ?? 0) > 0 ? item.quantity + ' left' : 'In stock' }}</td>
+              }
+            </tr>
+            <tr>
+              <td>Action</td>
+              @for (item of compare.selected(); track item._id) {
+                <td>
+                  <button type="button" class="btn btn-primary" (click)="addToCart(item)">
+                    Add to Cart
+                  </button>
+                </td>
+              }
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}
